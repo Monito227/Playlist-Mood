@@ -1,1 +1,225 @@
-
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playlist Mood — ¿qué emoción es tu música?</title>
+<meta name="description" content="Pega tu playlist de Spotify, leemos las canciones y sus letras, y te decimos qué emoción es tu música con una calificación de energía.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Playlist Mood — ¿qué emoción es tu música?">
+<meta property="og:description" content="Pega tu playlist de Spotify y descubre su emoción dominante (triste, fiesta, amor…) con una calificación de energía.">
+<meta property="og:image" content="__OG_IMAGE__">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playlist Mood — ¿qué emoción es tu música?">
+<meta name="twitter:description" content="Analizamos los títulos y las letras de tu playlist de Spotify y te decimos su emoción dominante.">
+<meta name="theme-color" content="#0b0f0c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%231db954'/><circle cx='50' cy='50' r='18' fill='%230b0f0c'/></svg>">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--green:#1ed760;--green2:#1db954;--ink:#eef7ef;--mut:#9db8a5;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.10)}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;
+ background:#0b0f0c;
+ background-image:
+  radial-gradient(900px 500px at 15% -10%, rgba(29,185,84,.35), transparent 60%),
+  radial-gradient(800px 520px at 90% 0%, rgba(30,215,96,.18), transparent 55%),
+  radial-gradient(700px 600px at 50% 110%, rgba(18,110,55,.25), transparent 60%),
+  linear-gradient(180deg,#0d120e,#0b0f0c);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+ background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);background-size:26px 26px;}
+.wrap{max-width:920px;margin:0 auto;padding:24px 18px 90px;position:relative}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:23px;letter-spacing:.2px}
+.logo .disc{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--green) 0 30%,#0b0f0c 31% 58%,var(--green) 59% 62%,#0b0f0c 63%);animation:spin 5s linear infinite;box-shadow:0 0 0 2px rgba(30,215,96,.35)}
+.logo span{color:var(--green)}
+.hero{text-align:center;padding:58px 10px 8px;animation:rise .7s ease both}
+.hero .pill{display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(30,215,96,.14);border:1px solid rgba(30,215,96,.35);color:#8affb0;font-weight:800;font-size:13px;letter-spacing:.4px}
+.hero h1{font-size:clamp(34px,7vw,60px);line-height:1.04;margin:16px 0 12px;font-weight:900}
+.hero p{color:var(--mut);font-size:18px;line-height:1.55;max-width:640px;margin:0 auto}
+.grad{background:linear-gradient(100deg,#1ed760,#a7f3c0 55%,#1ed760);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;margin-top:20px;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);animation:rise .6s ease both}
+.card h2,.card h3{margin-top:0}
+label.lbl{display:block;font-weight:800;margin-bottom:10px;font-size:15px}
+input{width:100%;min-height:54px;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;font-size:16px;font-family:inherit;background:rgba(0,0,0,.35);color:var(--ink);transition:border-color .2s, box-shadow .2s}
+input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(30,215,96,.18)}
+input::placeholder{color:#6f8675}
+.btn{min-height:54px;padding:14px 24px;border-radius:16px;border:0;font-weight:900;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s, box-shadow .2s, opacity .2s;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-g{background:linear-gradient(135deg,var(--green),var(--green2));color:#04120a;width:100%;box-shadow:0 12px 32px rgba(29,185,84,.35)}
+.btn-g:hover{box-shadow:0 16px 40px rgba(29,185,84,.5)}
+.btn-g:disabled{opacity:.6}
+.btn-ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink)}
+.btn-wa{background:#25D366;color:#04120a}
+.err{color:#fecaca;background:rgba(127,29,29,.35);border:1px solid rgba(248,113,113,.4);padding:13px 15px;border-radius:14px;margin:12px 0;line-height:1.45}
+.muted{color:var(--mut)}.small{font-size:14px}
+.mood-head{text-align:center;padding:8px 0 2px}
+.mood-emoji{font-size:82px;line-height:1;animation:bounceIn .7s ease both;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
+.mood-name{font-size:clamp(26px,5vw,34px);font-weight:900;margin:8px 0 4px}
+.mood-desc{color:var(--mut);max-width:520px;margin:0 auto;line-height:1.5}
+.bar{height:14px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden;margin:8px 0 14px}
+.fill{height:100%;background:linear-gradient(90deg,var(--green),#a7f3c0);border-radius:999px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.two{display:grid;gap:16px}@media(min-width:720px){.two{grid-template-columns:1fr 1fr}}
+.tracks{columns:2;column-gap:22px;margin:8px 0;padding-left:20px;color:#d3ecd9}
+.tracks li{break-inside:avoid;margin:5px 0}
+.pill2{display:inline-block;background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.30);color:#b9ffd0;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:800;margin:3px 4px 3px 0}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.kv strong{color:#8affb0}
+.features{display:grid;gap:16px;margin-top:20px}@media(min-width:760px){.features{grid-template-columns:repeat(3,1fr)}}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(8px)}
+.feat .ico{font-size:30px}
+.feat h3{margin:8px 0 6px}
+.feat p{color:var(--mut);margin:0;line-height:1.5;font-size:15px}
+/* espera */
+.wait-card{text-align:center;padding:38px 24px}
+.vinyl{width:120px;height:120px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle,var(--green) 0 17%,#0c0f0c 18% 60%,var(--green) 61% 63%,#0c0f0c 64%);animation:spin 2.2s linear infinite;box-shadow:0 14px 40px rgba(29,185,84,.45)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eq{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:36px;margin:8px 0 6px}
+.eq span{width:8px;background:linear-gradient(180deg,#a7f3c0,var(--green2));border-radius:5px;animation:eq 1s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:.12s}.eq span:nth-child(3){animation-delay:.24s}.eq span:nth-child(4){animation-delay:.36s}.eq span:nth-child(5){animation-delay:.48s}
+@keyframes eq{0%,100%{height:9px}50%{height:34px}}
+.wait-title{font-size:23px;font-weight:900;margin:8px 0 4px}
+.wait-sub{color:var(--mut);margin:4px auto 8px;max-width:440px;line-height:1.5}
+.wait-bar{height:13px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden;max-width:440px;margin:16px auto 10px}
+.wait-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--green),#a7f3c0);border-radius:999px;transition:width .5s ease}
+.wait-time{font-weight:900;color:#8affb0;font-size:16px}
+.wait-steps{text-align:left;max-width:400px;margin:18px auto 0;color:var(--mut);font-size:15px}
+.wait-steps div{padding:6px 0;opacity:.4;transition:opacity .4s,color .4s}
+.wait-steps div.on{opacity:1;color:var(--ink)}
+.wait-steps div.done{opacity:.9;color:#8affb0}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+footer{text-align:center;color:#5f7a66;font-size:13px;margin-top:34px;line-height:1.6}
+</style></head>
+<body><div class="wrap">
+<a class="logo" href="/" style="text-decoration:none;color:inherit"><span class="disc"></span>🎧 Playlist<span>Mood</span></a>
+<main id="app"></main>
+<footer>Hecho con ♥ para descubrir la emoción de tu música.<br>Análisis por títulos y letras (LRCLIB). Sin contraseñas de Spotify.</footer>
+</div>
+<script>
+const app=document.getElementById('app');
+function E(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function C(n){n.textContent=''}
+async function api(m,p,d){const o={method:m,headers:{'Content-Type':'application/json'}};if(d!=null)o.body=JSON.stringify(d);const r=await fetch(p,o);let j={};try{j=await r.json()}catch(e){} if(!r.ok)throw new Error(j.error||'Algo salió mal.');return j}
+function msg(t){const d=E('div','err',t);d.setAttribute('role','alert');return d}
+function home(){
+ C(app);
+ const h=E('section','hero');
+ h.appendChild(E('div','pill','✨ Tu música, en emociones'));
+ const h1=E('h1'); h1.appendChild(document.createTextNode('¿Qué emoción es ')); const s=E('span','grad','tu playlist?'); h1.appendChild(s); h.appendChild(h1);
+ h.appendChild(E('p',null,'Pega el enlace de una playlist pública de Spotify. Leemos los nombres de las canciones y las letras de varias de ellas, detectamos su emoción dominante y te damos una calificación de energía.'));
+ app.appendChild(h);
+ const card=E('div','card');
+ const lab=E('label','lbl','🔗 Enlace de tu playlist');
+ const inp=E('input'); inp.type='url'; inp.placeholder='https://open.spotify.com/playlist/…'; inp.autocomplete='off'; inp.id='plurl';
+ const err=E('div');
+ const btn=E('button','btn btn-g','Analizar mi playlist 🎵'); btn.type='button'; btn.style.marginTop='14px';
+ btn.onclick=()=>analyzeFlow(inp.value.trim(), err, btn);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click()});
+ card.append(lab,inp,err,btn); app.appendChild(card);
+ const feats=E('div','features');
+ var FEATS=[['🎧','Lectura automática','Solo pegas el enlace: el sistema lee las canciones de tu playlist pública.'],
+  ['🎤','Letras reales','Busca la letra de varias canciones y la combina con los títulos para acertar más.'],
+  ['💚','Emoción + energía','Te dice si es triste, fiesta, amor… y una calificación de energía de 0 a 100.']];
+ FEATS.forEach(function(item){var f=E('div','feat'); f.appendChild(E('div','ico',item[0])); f.appendChild(E('h3',null,item[1])); f.appendChild(E('p',null,item[2])); feats.appendChild(f);});
+ app.appendChild(feats);
+ const how=E('div','card'); how.appendChild(E('h3',null,'Cómo funciona'));
+ how.appendChild(E('p','muted','Usamos el enlace público de Spotify para leer el título, el autor y los nombres. Luego buscamos las letras en LRCLIB (API gratuita, sin clave) y combinamos título + letra: buscamos palabras emocionales (amor, triste, fiesta, fuego…) y calculamos la emoción dominante y la energía. No usamos tu cuenta de Spotify ni guardamos tu contraseña.'));
+ app.appendChild(how);
+ const note=E('p','small muted','Nota: el análisis combina títulos y letras encontradas; no todas las canciones tienen letra disponible en LRCLIB, y una playlist muy variada puede salir “equilibrada”.'));
+ note.style.marginTop='16px'; app.appendChild(note);
+ setTimeout(()=>{const i=document.getElementById('plurl'); if(i) i.focus();},50);
+}
+function waitView(){
+ C(app);
+ const card=E('div','card wait-card');
+ card.appendChild(E('div','vinyl'));
+ const eq=E('div','eq'); for(let i=0;i<5;i++){eq.appendChild(E('span'))} card.appendChild(eq);
+ card.appendChild(E('div','wait-title','Analizando tu playlist…'));
+ card.appendChild(E('p','wait-sub','Estamos leyendo las canciones y buscando sus letras para sentir la emoción de tu música. No cierres esta pantalla.'));
+ const bar=E('div','wait-bar'); const fill=E('div','wait-fill'); bar.appendChild(fill); card.appendChild(bar);
+ const timeEl=E('div','wait-time','Tiempo estimado: ~20 segundos');
+ card.appendChild(timeEl);
+ const steps=E('div','wait-steps');
+ const lines=['📥 Leyendo tu playlist de Spotify…','🎤 Buscando las letras de las canciones…','💭 Detectando las emociones…','🎧 Calculando tu calificación…'];
+ const rowEls=lines.map(t=>{const d=E('div',null,t); steps.appendChild(d); return d});
+ rowEls[0].className='on';
+ card.appendChild(steps);
+ app.appendChild(card);
+ document.title='Analizando… · Playlist Mood';
+ return {fill,timeEl,rowEls,started:Date.now()};
+}
+function startWait(w){
+ let sec=20;
+ const iv=setInterval(()=>{
+   const el=Math.floor((Date.now()-w.started)/1000);
+   const total=Math.max(sec, el+4);
+   const pct=Math.min(92, Math.round(el/total*100));
+   w.fill.style.width=pct+'%';
+   const left=Math.max(0,total-el);
+   w.timeEl.textContent = el<3 ? 'Tiempo estimado: ~'+sec+' segundos' : ('Quedan ~'+left+' segundos');
+   const stepIdx = el<4?0 : el<14?1 : el<18?2 : 3;
+   w.rowEls.forEach((r,i)=>{ r.className = i<stepIdx?'done':(i===stepIdx?'on':''); });
+ },400);
+ return iv;
+}
+async function analyzeFlow(url, err, btn){
+ C(err);
+ if(!url){ err.appendChild(msg('Pega primero el enlace de tu playlist.')); return; }
+ const w=waitView();
+ const iv=startWait(w);
+ try{
+   const r=await api('POST','/api/playlist',{url});
+   clearInterval(iv);
+   document.title='Playlist Mood — ¿qué emoción es tu música?';
+   location.pathname='/p/'+r.id;
+ }catch(e){
+   clearInterval(iv);
+   document.title='Playlist Mood — ¿qué emoción es tu música?';
+   home();
+   const card=app.querySelector('.card');
+   if(card){ const m=msg(e.message); card.insertBefore(m, card.children[3]); }
+ }
+}
+function moodView(d){
+ C(app);
+ const card=E('div','card'); card.style.textAlign='center';
+ const back=E('button','btn btn-ghost','← Analizar otra playlist'); back.onclick=()=>{location.pathname='/'};
+ const head=E('div','mood-head');
+ head.appendChild(E('div','mood-emoji',d.meta.emoji));
+ head.appendChild(E('div','mood-name','Emoción: '+d.meta.name));
+ head.appendChild(E('p','mood-desc',d.meta.desc));
+ card.append(back,head); app.appendChild(card);
+ const info=E('div','card');
+ info.appendChild(E('h2',null,d.title));
+ if(d.creator)info.appendChild(E('p','muted','por '+d.creator));
+ const grid=E('div','two');
+ const left=E('div'); left.appendChild(E('h3',null,'Calificación'));
+ const kv1=E('div','kv'); kv1.append(E('span',null,'⚡ Energía'),E('strong',null,Math.round((d.energy||0)*100)+' / 100'));
+ const bar=E('div','bar'); const fill=E('div','fill'); fill.style.width='0%'; bar.appendChild(fill);
+ const kv2=E('div','kv'); kv2.append(E('span',null,'🎵 Canciones analizadas'),E('strong',null,String(d.tracks.length)));
+ const kv3=E('div','kv'); kv3.append(E('span',null,'🎤 Letras encontradas'),E('strong',null,String(d.lyrics_found||0)));
+ left.append(kv1,bar,kv2,kv3); grid.appendChild(left);
+ const right=E('div'); right.appendChild(E('h3',null,'Emociones detectadas'));
+ (d.factors||[]).forEach(f=>{right.appendChild(E('span','pill2',f[0]+' · '+f[1]+'%'))});
+ if(!(d.factors||[]).length)right.appendChild(E('p','muted','Sin palabras emocionales claras en los títulos.'));
+ grid.appendChild(right); info.appendChild(grid); app.appendChild(info);
+ setTimeout(()=>{ fill.style.width=Math.round((d.energy||0)*100)+'%'; },120);
+ const list=E('div','card'); list.appendChild(E('h3',null,'Canciones detectadas ('+d.tracks.length+')'));
+ const ul=E('ul','tracks'); d.tracks.forEach(t=>ul.appendChild(E('li',null,t))); list.appendChild(ul); app.appendChild(list);
+ const share=E('div','card'); share.appendChild(E('h3',null,'Comparte tu resultado'));
+ const link=E('input'); link.value=location.origin+'/p/'+d.id; link.readOnly=true;
+ const row=E('div'); row.style.display='flex'; row.style.gap='10px'; row.style.marginTop='12px'; row.style.flexWrap='wrap';
+ const cp=E('button','btn','📋 Copiar enlace'); cp.style.background='linear-gradient(135deg,#1ed760,#1db954)'; cp.style.color='#04120a'; cp.style.flex='1';
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(link.value); cp.textContent='✅ ¡Copiado!'}catch(e){link.select()}};
+ const wa=E('a','btn btn-wa','💬 WhatsApp'); wa.style.flex='1';
+ wa.href='https://wa.me/?text='+encodeURIComponent('Mi playlist es '+d.meta.name+' '+d.meta.emoji+' — míralo en '+link.value); wa.target='_blank';
+ row.append(cp,wa); share.append(link,row); app.appendChild(share);
+}
+async function start(){
+ const p=location.pathname;
+ if(p.startsWith('/p/')){
+   C(app); app.appendChild(E('p','muted','Cargando resultado…'));
+   try{ const d=await api('GET','/api/playlist/'+p.slice(3)); moodView(d); }
+   catch(e){ C(app); const c=E('div','card'); c.appendChild(msg(e.message)); const b=E('button','btn btn-g','Ir al inicio'); b.onclick=()=>location.pathname='/'; c.appendChild(b); app.appendChild(c); }
+ } else home();
+}
+start();
+</script></body></html>

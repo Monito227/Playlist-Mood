@@ -90,7 +90,26 @@ footer{text-align:center;color:#5f7a66;font-size:13px;margin-top:34px;line-heigh
 </style></head>
 <body><div class="wrap">
 <a class="logo" href="/" style="text-decoration:none;color:inherit"><span class="disc"></span>🎧 Playlist<span>Mood</span></a>
-<main id="app"></main>
+<main id="app">
+<section class="hero">
+<span class="pill">✨ Tu música, en emociones</span>
+<h1>¿Qué emoción es <span class="grad">tu playlist?</span></h1>
+<p>Pega el enlace de una playlist pública de Spotify. Leemos los nombres de las canciones y las letras de varias de ellas, detectamos su emoción dominante y te damos una calificación de energía.</p>
+</section>
+<div class="card">
+<label class="lbl" for="plurl">🔗 Enlace de tu playlist</label>
+<input id="plurl" type="url" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
+<div id="errbox"></div>
+<button id="go" class="btn btn-g" type="button" style="margin-top:14px">Analizar mi playlist 🎵</button>
+</div>
+<div class="features">
+<div class="feat"><div class="ico">🎧</div><h3>Lectura automática</h3><p>Solo pegas el enlace: el sistema lee las canciones de tu playlist pública.</p></div>
+<div class="feat"><div class="ico">🎤</div><h3>Letras reales</h3><p>Busca la letra de varias canciones y la combina con los títulos para acertar más.</p></div>
+<div class="feat"><div class="ico">💚</div><h3>Emoción + energía</h3><p>Te dice si es triste, fiesta, amor… y una calificación de energía de 0 a 100.</p></div>
+</div>
+<div class="card"><h3>Cómo funciona</h3><p class="muted">Usamos el enlace público de Spotify para leer el título, el autor y los nombres. Luego buscamos las letras en LRCLIB (API gratuita, sin clave) y combinamos título + letra: buscamos palabras emocionales (amor, triste, fiesta, fuego…) y calculamos la emoción dominante y la energía. No usamos tu cuenta de Spotify ni guardamos tu contraseña.</p></div>
+<p class="small muted" style="margin-top:16px">Nota: el análisis combina títulos y letras encontradas; no todas las canciones tienen letra disponible en LRCLIB, y una playlist muy variada puede salir “equilibrada”.</p>
+</main>
 <footer>Hecho con ♥ para descubrir la emoción de tu música.<br>Análisis por títulos y letras (LRCLIB). Sin contraseñas de Spotify.</footer>
 </div>
 <script>
@@ -99,33 +118,14 @@ function E(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!
 function C(n){n.textContent=''}
 async function api(m,p,d){const o={method:m,headers:{'Content-Type':'application/json'}};if(d!=null)o.body=JSON.stringify(d);const r=await fetch(p,o);let j={};try{j=await r.json()}catch(e){} if(!r.ok)throw new Error(j.error||'Algo salió mal.');return j}
 function msg(t){const d=E('div','err',t);d.setAttribute('role','alert');return d}
+var savedUrl='';
 function home(){
- C(app);
- const h=E('section','hero');
- h.appendChild(E('div','pill','✨ Tu música, en emociones'));
- const h1=E('h1'); h1.appendChild(document.createTextNode('¿Qué emoción es ')); const s=E('span','grad','tu playlist?'); h1.appendChild(s); h.appendChild(h1);
- h.appendChild(E('p',null,'Pega el enlace de una playlist pública de Spotify. Leemos los nombres de las canciones y las letras de varias de ellas, detectamos su emoción dominante y te damos una calificación de energía.'));
- app.appendChild(h);
- const card=E('div','card');
- const lab=E('label','lbl','🔗 Enlace de tu playlist');
- const inp=E('input'); inp.type='url'; inp.placeholder='https://open.spotify.com/playlist/…'; inp.autocomplete='off'; inp.id='plurl';
- const err=E('div');
- const btn=E('button','btn btn-g','Analizar mi playlist 🎵'); btn.type='button'; btn.style.marginTop='14px';
- btn.onclick=()=>analyzeFlow(inp.value.trim(), err, btn);
- inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click()});
- card.append(lab,inp,err,btn); app.appendChild(card);
- const feats=E('div','features');
- var FEATS=[['🎧','Lectura automática','Solo pegas el enlace: el sistema lee las canciones de tu playlist pública.'],
-  ['🎤','Letras reales','Busca la letra de varias canciones y la combina con los títulos para acertar más.'],
-  ['💚','Emoción + energía','Te dice si es triste, fiesta, amor… y una calificación de energía de 0 a 100.']];
- FEATS.forEach(function(item){var f=E('div','feat'); f.appendChild(E('div','ico',item[0])); f.appendChild(E('h3',null,item[1])); f.appendChild(E('p',null,item[2])); feats.appendChild(f);});
- app.appendChild(feats);
- const how=E('div','card'); how.appendChild(E('h3',null,'Cómo funciona'));
- how.appendChild(E('p','muted','Usamos el enlace público de Spotify para leer el título, el autor y los nombres. Luego buscamos las letras en LRCLIB (API gratuita, sin clave) y combinamos título + letra: buscamos palabras emocionales (amor, triste, fiesta, fuego…) y calculamos la emoción dominante y la energía. No usamos tu cuenta de Spotify ni guardamos tu contraseña.'));
- app.appendChild(how);
- const note=E('p','small muted','Nota: el análisis combina títulos y letras encontradas; no todas las canciones tienen letra disponible en LRCLIB, y una playlist muy variada puede salir “equilibrada”.'));
- note.style.marginTop='16px'; app.appendChild(note);
- setTimeout(()=>{const i=document.getElementById('plurl'); if(i) i.focus();},50);
+ const inp=document.getElementById('plurl'), btn=document.getElementById('go'), err=document.getElementById('errbox');
+ try{ var su=sessionStorage.getItem('plm_url'); if(su) savedUrl=su; }catch(e){}
+ if(savedUrl) inp.value=savedUrl;
+ btn.onclick=function(){ savedUrl=inp.value.trim(); try{ sessionStorage.setItem('plm_url',savedUrl); }catch(e){} analyzeFlow(savedUrl, err, btn); };
+ inp.onkeydown=function(e){ if(e.key==='Enter') btn.click(); };
+ setTimeout(function(){ try{ inp.focus(); }catch(e){} },50);
 }
 function waitView(){
  C(app);
@@ -166,16 +166,16 @@ async function analyzeFlow(url, err, btn){
  const w=waitView();
  const iv=startWait(w);
  try{
+   try{ sessionStorage.setItem('plm_err',''); }catch(e2){}
    const r=await api('POST','/api/playlist',{url});
    clearInterval(iv);
    document.title='Playlist Mood — ¿qué emoción es tu música?';
    location.pathname='/p/'+r.id;
  }catch(e){
    clearInterval(iv);
+   try{ sessionStorage.setItem('plm_err',e.message); }catch(e2){}
    document.title='Playlist Mood — ¿qué emoción es tu música?';
-   home();
-   const card=app.querySelector('.card');
-   if(card){ const m=msg(e.message); card.insertBefore(m, card.children[3]); }
+   location.reload();
  }
 }
 function moodView(d){
@@ -219,7 +219,7 @@ async function start(){
    C(app); app.appendChild(E('p','muted','Cargando resultado…'));
    try{ const d=await api('GET','/api/playlist/'+p.slice(3)); moodView(d); }
    catch(e){ C(app); const c=E('div','card'); c.appendChild(msg(e.message)); const b=E('button','btn btn-g','Ir al inicio'); b.onclick=()=>location.pathname='/'; c.appendChild(b); app.appendChild(c); }
- } else home();
+ } else { home(); try{ var em=sessionStorage.getItem('plm_err'); if(em){ var eb=document.getElementById('errbox'); if(eb) eb.appendChild(msg(em)); sessionStorage.removeItem('plm_err'); } }catch(e){} }
 }
 start();
 </script></body></html>

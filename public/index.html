@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playlist Mood — ¿qué emoción es tu música?</title>
-<meta name="description" content="Pega tu playlist de Spotify y descubre su emoción dominante y una calificación.">
+<meta name="description" content="Pega tu playlist de Spotify, leemos las canciones y sus letras, y te decimos qué emoción es tu música con una calificación de energía.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Playlist Mood — ¿qué emoción es tu música?">
+<meta property="og:description" content="Pega tu playlist de Spotify y descubre su emoción dominante (triste, fiesta, amor…) con una calificación de energía.">
+<meta property="og:image" content="__OG_IMAGE__">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playlist Mood — ¿qué emoción es tu música?">
+<meta name="twitter:description" content="Analizamos los títulos y las letras de tu playlist de Spotify y te decimos su emoción dominante.">
 <meta name="theme-color" content="#0b0f0c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%231db954'/><circle cx='50' cy='50' r='18' fill='%230b0f0c'/></svg>">
 <style>
@@ -108,10 +115,10 @@ function home(){
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click()});
  card.append(lab,inp,err,btn); app.appendChild(card);
  const feats=E('div','features');
- [['🎧','Lectura automática','Solo pegas el enlace: el sistema lee las canciones de tu playlist pública.'],
+ var FEATS=[['🎧','Lectura automática','Solo pegas el enlace: el sistema lee las canciones de tu playlist pública.'],
   ['🎤','Letras reales','Busca la letra de varias canciones y la combina con los títulos para acertar más.'],
-  ['💚','Emoción + energía','Te dice si es triste, fiesta, amor… y una calificación de energía de 0 a 100.']]
- .forEach(([ico,t,p])=>{const f=E('div','feat'); f.appendChild(E('div','ico',ico)); f.appendChild(E('h3',null,t)); f.appendChild(E('p',null,p)); feats.appendChild(f)});
+  ['💚','Emoción + energía','Te dice si es triste, fiesta, amor… y una calificación de energía de 0 a 100.']];
+ FEATS.forEach(function(item){var f=E('div','feat'); f.appendChild(E('div','ico',item[0])); f.appendChild(E('h3',null,item[1])); f.appendChild(E('p',null,item[2])); feats.appendChild(f);});
  app.appendChild(feats);
  const how=E('div','card'); how.appendChild(E('h3',null,'Cómo funciona'));
  how.appendChild(E('p','muted','Usamos el enlace público de Spotify para leer el título, el autor y los nombres. Luego buscamos las letras en LRCLIB (API gratuita, sin clave) y combinamos título + letra: buscamos palabras emocionales (amor, triste, fiesta, fuego…) y calculamos la emoción dominante y la energía. No usamos tu cuenta de Spotify ni guardamos tu contraseña.'));
